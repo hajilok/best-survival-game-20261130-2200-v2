@@ -1,6 +1,6 @@
 [![make.fun · best-survival-game-20261130-2200](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?ref=41fw6r6c)
-[![rank](https://make.fun/badge/best-survival-game-20261130-2200/hajilok/best-survival-game-20261130-2200/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?ref=41fw6r6c)
-[![reward](https://make.fun/badge/best-survival-game-20261130-2200/hajilok/best-survival-game-20261130-2200/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/reward?ref=41fw6r6c)
+[![rank](https://make.fun/badge/best-survival-game-20261130-2200/hajilok/best-survival-game-20261130-2200-v2/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?ref=41fw6r6c)
+[![reward](https://make.fun/badge/best-survival-game-20261130-2200/hajilok/best-survival-game-20261130-2200-v2/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/reward?ref=41fw6r6c)
 
 # Emberwild — Last Hearth — Chop, Craft, and Outlast the Wolves in a 2D Survival Clearing
 
