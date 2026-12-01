@@ -48,13 +48,15 @@ function drawInventory(ctx, player) {
   const slot = 74;
   const totalWidth = items.length * slot + 12;
   const x0 = (VIEW.width - totalWidth) / 2;
-  const y = VIEW.height - 58;
+  // 52px tall so the item names sit inside the panel with room to spare —
+  // at 46px the labels rode the bottom edge and read as clipped.
+  const y = VIEW.height - 64;
   ctx.save();
   ctx.fillStyle = PALETTE.hudPanel;
   ctx.strokeStyle = PALETTE.hudBorder;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(x0, y, totalWidth, 46, 10);
+  ctx.roundRect(x0, y, totalWidth, 52, 10);
   ctx.fill();
   ctx.stroke();
   ctx.textAlign = 'center';
@@ -62,13 +64,13 @@ function drawInventory(ctx, player) {
     const cx = x0 + 12 + i * slot + slot / 2;
     const count = player.inventory[item.key] ?? 0;
     ctx.font = '20px "Trebuchet MS", sans-serif';
-    ctx.fillText(item.icon, cx - 14, y + 24);
+    ctx.fillText(item.icon, cx - 14, y + 26);
     ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
     ctx.fillStyle = count > 0 ? PALETTE.hudText : PALETTE.hudMuted;
-    ctx.fillText(String(count), cx + 14, y + 24);
+    ctx.fillText(String(count), cx + 14, y + 26);
     ctx.font = '11px "Trebuchet MS", sans-serif';
     ctx.fillStyle = PALETTE.hudMuted;
-    ctx.fillText(item.name, cx, y + 40);
+    ctx.fillText(item.name, cx, y + 44);
   });
   ctx.restore();
 }
@@ -164,12 +166,12 @@ export function drawHud(ctx, state, player, screen, menuOpen, best) {
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(24, 20, 14, 0.7)';
   ctx.beginPath();
-  ctx.roundRect(16, VIEW.height - 58, 330, 46, 10);
+  ctx.roundRect(16, VIEW.height - 64, 330, 52, 10);
   ctx.fill();
   ctx.fillStyle = PALETTE.hudMuted;
   ctx.font = '13px "Trebuchet MS", sans-serif';
-  ctx.fillText('WASD move · Click gather / fight', 28, VIEW.height - 40);
-  ctx.fillText('1–5 craft · E eat · C menu · P pause', 28, VIEW.height - 22);
+  ctx.fillText('WASD move · Click gather / fight', 28, VIEW.height - 44);
+  ctx.fillText('1–5 craft · E eat · C menu · P pause', 28, VIEW.height - 24);
 
   // Toast messages under the top bars.
   ctx.textAlign = 'left';

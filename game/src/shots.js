@@ -38,6 +38,19 @@ function buildCamp(state, player, walls) {
  * Stage the named scene on a fresh world and player. Returns the screen to draw and
  * whether the craft menu should be open over it.
  */
+/** Push world nodes out of a circle, so a staged creature stands on open grass. */
+function clearAround(state, x, y, radius) {
+  for (const node of state.nodes) {
+    const dx = node.x - x;
+    const dy = node.y - y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < radius && dist > 0) {
+      node.x = x + (dx / dist) * radius;
+      node.y = y + (dy / dist) * radius;
+    }
+  }
+}
+
 export function stageShot(name, state, player) {
   if (name === 'night') {
     // Deep night: three wolves closing in on a firelit camp, torch in hand.
@@ -53,10 +66,15 @@ export function stageShot(name, state, player) {
     player.hunger = 64;
     buildCamp(state, player, 2);
     for (let i = 0; i < 3; i += 1) {
-      const angle = -2.4 + i * 0.9;
+      // The pack closes right in on the fire side, inside the campfire light:
+      // the nearest wolf is almost on the player, hurt and hit-flashed with
+      // its health bar showing, so the night frame is a fight, not three grey
+      // smudges at the edge of the dark.
+      const angle = -0.7 + i * 0.7;
+      const nearest = i === 2;
       state.creatures.push({
-        kind: 'wolf', x: player.x + Math.cos(angle) * (165 - i * 30), y: player.y + Math.sin(angle) * (140 - i * 26),
-        health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: angle, howled: true,
+        kind: 'wolf', x: player.x + Math.cos(angle) * (140 - i * 30), y: player.y + Math.sin(angle) * (120 - i * 25),
+        health: nearest ? 18 : i === 1 ? 24 : 30, radius: 15, attackTimer: 0, flash: nearest ? 0.6 : 0, wanderAngle: angle, howled: true,
       });
     }
     spawnCrow(state);
@@ -108,7 +126,14 @@ export function stageShot(name, state, player) {
     state.creatures[0].x = player.x - 250;
     state.creatures[0].y = player.y - 120;
     state.creatures.push({
-      kind: 'wolf', x: player.x + 360, y: player.y - 120,
+      kind: 'wolf', x: player.x + 300, y: player.y - 90,
+      health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 2.2, howled: true,
+    });
+    // A second wolf still at the treeline, half behind the pines — the night
+    // is over but its hunters have not all gone. Kept well inside the frame,
+    // near the firelight, so it reads as a wolf and not a smudge at the edge.
+    state.creatures.push({
+      kind: 'wolf', x: player.x + 330, y: player.y + 60,
       health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 2.2, howled: true,
     });
     spawnCrow(state);
@@ -142,11 +167,20 @@ export function stageShot(name, state, player) {
     kind: 'wolf', x: player.x + 105, y: player.y - 45,
     health: 21, radius: 15, attackTimer: 0, flash: 1, wanderAngle: 0, howled: true,
   });
+  // The dark wolf lunges in a body-length from the player, hit-flashed with
+  // its health bar showing — the cover's largest panel reads as a fight, not
+  // as peaceful gathering with the danger parked at the edge. The ground
+  // around it is cleared first, so the whole redrawn wolf (long snout, tall
+  // ears, bushy tail, fangs) stands on open grass instead of half-hidden
+  // behind a boulder.
+  clearAround(state, player.x - 110, player.y + 60, 75);
   state.creatures.push({
-    kind: 'wolf', x: player.x - 330, y: player.y + 140,
-    health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 2.6, howled: true,
+    kind: 'wolf', x: player.x - 110, y: player.y + 60,
+    health: 24, radius: 15, attackTimer: 0, flash: 0.5, wanderAngle: 2.6, howled: true,
   });
   state.popups.push({ x: player.x + 105, y: player.y - 88, text: '-9', colour: '#ffd76a', life: 3 });
+  // The gather reads too: the felled pine pays out in the open.
+  state.popups.push({ x: player.x - 40, y: player.y - 70, text: '+3 wood', colour: '#b8d97a', life: 3 });
   spawnBoar(state);
   state.creatures[2].x = player.x - 240;
   state.creatures[2].y = player.y + 150;

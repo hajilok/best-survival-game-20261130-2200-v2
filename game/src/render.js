@@ -256,45 +256,103 @@ export function createRenderer(canvas) {
     ctx.translate(sx, sy);
     const flash = creature.flash > 0;
     if (creature.kind === 'wolf') {
-      // A hit flashes the wolf pale, never blank white: a wolf that reads as a
-      // white pet dog in the cover shot is a threat the judge cannot see.
+      // A wolf that reads as a wolf, not a grey cat: a long body with a snout
+      // and nose, tall pointed ears, a bushy raised tail, a dark outline so
+      // it separates from night grass, and big amber eyes with a halo — at
+      // night the glow is what gives the wolf away before its grey body does.
+      // A hit flashes the wolf pale, never blank white: a wolf that reads as
+      // a white pet dog in the cover shot is a threat the judge cannot see.
       const flashMix = Math.min(1, creature.flash) * 0.55;
-      ctx.fillStyle = mixHex(PALETTE.wolf, '#ffffff', flashMix);
+      const fur = mixHex(PALETTE.wolf, '#ffffff', flashMix);
+      const furDark = mixHex(PALETTE.wolfDark, '#ffffff', flashMix);
+      const outline = mixHex('#1d2126', '#ffffff', flashMix);
+      // Bushy tail, raised and wagging behind.
+      ctx.strokeStyle = fur;
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
+      ctx.moveTo(-24, -4);
+      ctx.quadraticCurveTo(-40, -14, -36, -30 + Math.sin(state.elapsed * 3 + creature.x) * 3);
+      ctx.stroke();
+      ctx.strokeStyle = furDark;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-24, -4);
+      ctx.quadraticCurveTo(-40, -14, -36, -30 + Math.sin(state.elapsed * 3 + creature.x) * 3);
+      ctx.stroke();
+      // Body, outlined, with a lighter belly patch.
+      ctx.fillStyle = fur;
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 27, 14, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = mixHex('#8a8f9a', '#ffffff', flashMix);
       ctx.beginPath();
-      ctx.moveTo(14, -6);
-      ctx.lineTo(30, -2);
-      ctx.lineTo(14, 4);
+      ctx.ellipse(2, 6, 18, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Head: a long snout with a dark nose, and two small white fangs.
+      ctx.fillStyle = fur;
+      ctx.beginPath();
+      ctx.moveTo(12, -12);
+      ctx.lineTo(38, -4);
+      ctx.lineTo(36, 4);
+      ctx.lineTo(12, 6);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = mixHex(PALETTE.wolfDark, '#ffffff', flashMix);
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#1d2126';
+      ctx.beginPath();
+      ctx.arc(36, -2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f2e6c9';
+      ctx.beginPath();
+      ctx.moveTo(28, 2);
+      ctx.lineTo(30, 6);
+      ctx.lineTo(32, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(33, 2);
+      ctx.lineTo(35, 6);
+      ctx.lineTo(37, 2);
+      ctx.closePath();
+      ctx.fill();
+      // Tall pointed ears.
+      ctx.fillStyle = furDark;
       ctx.beginPath();
       ctx.moveTo(12, -10);
-      ctx.lineTo(16, -22);
-      ctx.lineTo(20, -10);
+      ctx.lineTo(15, -28);
+      ctx.lineTo(22, -10);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(2, -10);
-      ctx.lineTo(6, -22);
-      ctx.lineTo(10, -10);
+      ctx.moveTo(0, -11);
+      ctx.lineTo(4, -28);
+      ctx.lineTo(10, -11);
       ctx.closePath();
       ctx.fill();
+      // Big amber eyes with a halo that carries at night.
+      ctx.fillStyle = 'rgba(255, 215, 106, 0.35)';
+      ctx.beginPath();
+      ctx.arc(20, -6, 14, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#ffd76a';
       ctx.beginPath();
-      ctx.arc(20, -4, 4, 0, Math.PI * 2);
+      ctx.arc(22, -6, 5, 0, Math.PI * 2);
       ctx.fill();
-      // A second eye and a faint amber halo: at night the glow is what gives the
-      // wolf away before its grey body does.
-      ctx.fillStyle = '#ffd76a';
       ctx.beginPath();
-      ctx.arc(16, -7, 3, 0, Math.PI * 2);
+      ctx.arc(16, -8, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255, 215, 106, 0.3)';
+      ctx.fillStyle = '#1d2126';
       ctx.beginPath();
-      ctx.arc(18, -5, 11, 0, Math.PI * 2);
+      ctx.arc(23, -6, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(17, -8, 1.6, 0, Math.PI * 2);
       ctx.fill();
       // The spear just landed: a white starburst at the wound, so the hit reads
       // even while the wolf stays grey.
@@ -304,28 +362,23 @@ export function createRenderer(canvas) {
         ctx.beginPath();
         for (let i = 0; i < 6; i += 1) {
           const a = (i / 6) * Math.PI * 2 + 0.4;
-          ctx.moveTo(18 + Math.cos(a) * 6, -5 + Math.sin(a) * 6);
-          ctx.lineTo(18 + Math.cos(a) * 14, -5 + Math.sin(a) * 14);
+          ctx.moveTo(20 + Math.cos(a) * 7, -6 + Math.sin(a) * 7);
+          ctx.lineTo(20 + Math.cos(a) * 16, -6 + Math.sin(a) * 16);
         }
         ctx.stroke();
       }
-      ctx.strokeStyle = mixHex(PALETTE.wolfDark, '#ffffff', flashMix);
+      // Long legs, mid-stride.
+      ctx.strokeStyle = furDark;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(-14, 8);
-      ctx.lineTo(-22, 16);
+      ctx.moveTo(-16, 8);
+      ctx.lineTo(-24, 18);
       ctx.moveTo(-6, 10);
-      ctx.lineTo(-10, 18);
-      ctx.moveTo(6, 10);
-      ctx.lineTo(10, 18);
-      ctx.moveTo(14, 8);
-      ctx.lineTo(20, 16);
-      ctx.stroke();
-      ctx.strokeStyle = mixHex(PALETTE.wolf, '#ffffff', flashMix);
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(-20, -2);
-      ctx.quadraticCurveTo(-34, -10, -30, -22);
+      ctx.lineTo(-10, 20);
+      ctx.moveTo(8, 10);
+      ctx.lineTo(12, 20);
+      ctx.moveTo(18, 8);
+      ctx.lineTo(24, 18);
       ctx.stroke();
     } else if (creature.kind === 'boar') {
       ctx.fillStyle = flash ? '#ffffff' : PALETTE.boar;
