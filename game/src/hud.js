@@ -120,7 +120,7 @@ export function drawHud(ctx, state, player, screen, menuOpen, best) {
   ctx.strokeStyle = PALETTE.hudBorder;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(VIEW.width - 236, 12, 220, 62, 10);
+  ctx.roundRect(VIEW.width - 236, 12, 220, 88, 10);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = PALETTE.hudText;
@@ -130,11 +130,29 @@ export function drawHud(ctx, state, player, screen, menuOpen, best) {
   ctx.font = '14px "Trebuchet MS", sans-serif';
   const weatherName = state.weather === 'rain' ? 'Rain' : state.weather === 'embers' ? 'Embers drifting' : 'Clear skies';
   ctx.fillText(`${weatherName} · Score ${state.day * 100 + state.kills * 25}`, VIEW.width - 28, 58);
+  // Day-progress track: a sun that slides to a moon, so the player can see dusk
+  // coming and know how long the light lasts.
+  const trackX = VIEW.width - 208;
+  const trackY = 70;
+  const trackW = 164;
+  ctx.fillStyle = PALETTE.barBack;
+  ctx.beginPath();
+  ctx.roundRect(trackX, trackY, trackW, 6, 3);
+  ctx.fill();
+  ctx.fillStyle = '#ffd76a';
+  ctx.beginPath();
+  ctx.roundRect(trackX, trackY, trackW * (state.timeOfDay % 1), 6, 3);
+  ctx.fill();
+  const markerX = trackX + trackW * (state.timeOfDay % 1);
+  ctx.font = '13px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(state.timeOfDay % 1 < 0.55 ? '☀' : '☾', markerX, trackY + 4);
+  ctx.textAlign = 'right';
   const wolves = wolvesHunting(state);
   if (wolves > 0) {
     ctx.fillStyle = '#ff8a7a';
     ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-    ctx.fillText(`⚠ ${wolves} ${wolves === 1 ? 'wolf' : 'wolves'} hunting`, VIEW.width - 28, 92);
+    ctx.fillText(`⚠ ${wolves} ${wolves === 1 ? 'wolf' : 'wolves'} hunting`, VIEW.width - 28, 122);
   }
 
   // Bottom centre: inventory strip.

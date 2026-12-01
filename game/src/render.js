@@ -137,6 +137,40 @@ export function createRenderer(canvas) {
           ctx.fill();
         }
       }
+    } else if (node.kind === 'flower') {
+      // Wildflowers: a thin stem and one bright petal head, colour from the seed.
+      const petal = node.tint < 0.33 ? '#e86a8a' : node.tint < 0.66 ? '#f2d06a' : '#e8e6f2';
+      ctx.strokeStyle = mixHex('#4a6b2f', '#8fb45a', light);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 10);
+      ctx.quadraticCurveTo(sway, -2, sway * 1.4, -8);
+      ctx.stroke();
+      ctx.fillStyle = petal;
+      for (let i = 0; i < 5; i += 1) {
+        const a = (i / 5) * Math.PI * 2 + node.sway;
+        ctx.beginPath();
+        ctx.arc(sway * 1.4 + Math.cos(a) * 4, -8 + Math.sin(a) * 4, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#e8a33d';
+      ctx.beginPath();
+      ctx.arc(sway * 1.4, -8, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (node.kind === 'mushroom') {
+      // A capped mushroom on a pale stalk, tucked against the moss.
+      ctx.fillStyle = mixHex('#6b5a48', '#d8cbb2', light);
+      ctx.fillRect(-2.5, -2, 5, 12);
+      ctx.fillStyle = mixHex('#5d2f24', '#c94f3d', light);
+      ctx.beginPath();
+      ctx.arc(0, -2, 10, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(242, 230, 201, 0.9)';
+      ctx.beginPath();
+      ctx.arc(-4, -6, 1.8, 0, Math.PI * 2);
+      ctx.arc(3, -8, 1.5, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       // Grass tuft: five blades that bend in the wind.
       ctx.strokeStyle = mixHex('#4a6b2f', '#8fb45a', light);
@@ -247,7 +281,17 @@ export function createRenderer(canvas) {
       ctx.fill();
       ctx.fillStyle = '#ffd76a';
       ctx.beginPath();
-      ctx.arc(20, -4, 2.5, 0, Math.PI * 2);
+      ctx.arc(20, -4, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      // A second eye and a faint amber halo: at night the glow is what gives the
+      // wolf away before its grey body does.
+      ctx.fillStyle = '#ffd76a';
+      ctx.beginPath();
+      ctx.arc(16, -7, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 215, 106, 0.22)';
+      ctx.beginPath();
+      ctx.arc(18, -5, 9, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = flash ? '#ffffff' : PALETTE.wolfDark;
       ctx.lineWidth = 4;
@@ -455,7 +499,7 @@ export function createRenderer(canvas) {
   function drawLighting(state, player) {
     const light = daylight(state.timeOfDay);
     if (light >= 0.98 && state.weather !== 'rain') return;
-    const darkness = state.weather === 'rain' ? 0.42 : (1 - light) * 0.62;
+    const darkness = state.weather === 'rain' ? 0.38 : (1 - light) * 0.5;
     lightCtx.setTransform(1, 0, 0, 1, 0, 0);
     lightCtx.globalCompositeOperation = 'source-over';
     lightCtx.clearRect(0, 0, VIEW.width, VIEW.height);
@@ -463,7 +507,7 @@ export function createRenderer(canvas) {
     lightCtx.fillRect(0, 0, VIEW.width, VIEW.height);
     const holes = [];
     for (const structure of state.structures) {
-      if (structure.kind === 'campfire' && structure.lit) holes.push({ x: structure.x - camera.x, y: structure.y - camera.y, r: 210 });
+      if (structure.kind === 'campfire' && structure.lit) holes.push({ x: structure.x - camera.x, y: structure.y - camera.y, r: 250 });
     }
     if (player.hasTorch && player.torchFuel > 0) holes.push({ x: player.x - camera.x, y: player.y - camera.y, r: 150 });
     lightCtx.globalCompositeOperation = 'destination-out';

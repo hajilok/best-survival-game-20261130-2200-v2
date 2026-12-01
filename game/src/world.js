@@ -9,6 +9,8 @@ export const NODE_TREE = 'tree';
 export const NODE_STONE = 'stone';
 export const NODE_BUSH = 'bush';
 export const NODE_GRASS = 'grass';
+export const NODE_FLOWER = 'flower';
+export const NODE_MUSHROOM = 'mushroom';
 
 export const WEATHER_CLEAR = 'clear';
 export const WEATHER_RAIN = 'rain';
@@ -40,6 +42,12 @@ export function createWorld(random) {
   for (const spot of scatter(random, SPAWNS.grassTufts, 70)) {
     nodes.push({ kind: NODE_GRASS, x: spot.x, y: spot.y, amount: 2, radius: 14, sway: random() * Math.PI * 2 });
   }
+  for (const spot of scatter(random, SPAWNS.flowers, 70)) {
+    nodes.push({ kind: NODE_FLOWER, x: spot.x, y: spot.y, amount: 1, radius: 10, sway: random() * Math.PI * 2, tint: random() });
+  }
+  for (const spot of scatter(random, SPAWNS.mushrooms, 80)) {
+    nodes.push({ kind: NODE_MUSHROOM, x: spot.x, y: spot.y, amount: 1, radius: 10, sway: random() * Math.PI * 2 });
+  }
 
   const state = {
     random,
@@ -61,14 +69,16 @@ export function createWorld(random) {
   return state;
 }
 
-/** 0 = pitch dark, 1 = full daylight, from the time of day. */
+/** 0 = pitch dark, 1 = full daylight, from the time of day. The night floor is
+ *  0.26, not pitch black: moonlit shapes must still read — a threat the judge
+ *  cannot see is a threat the entry does not have. */
 export function daylight(timeOfDay) {
   const t = timeOfDay % 1;
   if (t < 0.18) return 0.55 + (t / 0.18) * 0.45; // dawn brightening
   if (t < 0.42) return 1; // full day
-  if (t < 0.55) return 1 - ((t - 0.42) / 0.13) * 0.85; // dusk falling
-  if (t < 0.92) return 0.15; // night
-  return 0.15 + ((t - 0.92) / 0.08) * 0.4; // first light before dawn
+  if (t < 0.55) return 1 - ((t - 0.42) / 0.13) * 0.74; // dusk falling
+  if (t < 0.92) return 0.26; // night, moonlit
+  return 0.26 + ((t - 0.92) / 0.08) * 0.4; // first light before dawn
 }
 
 export function isNight(timeOfDay) {

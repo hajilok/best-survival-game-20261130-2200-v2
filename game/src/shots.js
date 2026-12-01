@@ -41,6 +41,8 @@ function buildCamp(state, player, walls) {
 export function stageShot(name, state, player) {
   if (name === 'night') {
     // Deep night: three wolves closing in on a firelit camp, torch in hand.
+    // The nearest wolf is almost on the player — glowing eyes, teeth, no doubt
+    // that the night has a threat in it.
     state.timeOfDay = 0.75;
     state.weather = WEATHER_CLEAR;
     player.inventory = { wood: 9, stone: 6, fiber: 3, berry: 4, cooked: 2, meat: 1 };
@@ -53,7 +55,7 @@ export function stageShot(name, state, player) {
     for (let i = 0; i < 3; i += 1) {
       const angle = -2.4 + i * 0.9;
       state.creatures.push({
-        kind: 'wolf', x: player.x + Math.cos(angle) * (215 - i * 25), y: player.y + Math.sin(angle) * (185 - i * 25),
+        kind: 'wolf', x: player.x + Math.cos(angle) * (175 - i * 22), y: player.y + Math.sin(angle) * (150 - i * 20),
         health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: angle, howled: true,
       });
     }
@@ -65,6 +67,8 @@ export function stageShot(name, state, player) {
 
   if (name === 'craft') {
     // Dusk at a finished camp: wall raised, fire lit, menu open, pack full.
+    // A wolf paces at the treeline on the left, outside the menu — the danger
+    // the crafting is for stays on screen even while the menu is open.
     state.timeOfDay = 0.5;
     state.weather = WEATHER_EMBERS;
     player.inventory = { wood: 14, stone: 11, fiber: 8, berry: 9, cooked: 5, meat: 3 };
@@ -72,11 +76,16 @@ export function stageShot(name, state, player) {
     player.health = 96;
     player.hunger = 88;
     buildCamp(state, player, 3);
-    pullNodesNear(state, player, 'tree', 3, 320);
-    pullNodesNear(state, player, 'bush', 2, 280);
+    pullNodesNear(state, player, 'tree', 3, 260);
+    pullNodesNear(state, player, 'bush', 2, 230);
+    pullNodesNear(state, player, 'flower', 3, 210);
     spawnBoar(state);
-    state.creatures[0].x = player.x - 260;
-    state.creatures[0].y = player.y + 120;
+    state.creatures[0].x = player.x - 220;
+    state.creatures[0].y = player.y + 110;
+    state.creatures.push({
+      kind: 'wolf', x: player.x - 380, y: player.y + 90,
+      health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 0.4, howled: true,
+    });
     spawnCrow(state);
     return { screen: SCREEN_PLAY, menuOpen: true };
   }
@@ -90,10 +99,12 @@ export function stageShot(name, state, player) {
     player.health = 74;
     player.hunger = 58;
     buildCamp(state, player, 1);
-    pullNodesNear(state, player, 'tree', 2, 300);
+    pullNodesNear(state, player, 'tree', 3, 250);
+    pullNodesNear(state, player, 'flower', 3, 200);
+    pullNodesNear(state, player, 'mushroom', 2, 220);
     spawnBoar(state);
-    state.creatures[0].x = player.x - 300;
-    state.creatures[0].y = player.y - 140;
+    state.creatures[0].x = player.x - 250;
+    state.creatures[0].y = player.y - 120;
     spawnCrow(state);
     state.messages.push({ text: 'Berries roasted — twice the meal of raw ones.', life: 4.5 });
     state.messages.push({ text: 'Day 2 dawns. The rain will pass.', life: 4.5 });
@@ -101,21 +112,39 @@ export function stageShot(name, state, player) {
     return { screen: SCREEN_PLAY, menuOpen: false };
   }
 
-  // Day (the cover): bright noon, axe in hand, wood already gathered, camp built.
+  // Day (the cover): bright noon, spear in hand mid-swing — a wolf that crept
+  // too close takes the hit, white-flashed with its health bar showing, while
+  // the campfire burns, the palisade stands, and a boar grazes nearby. Every
+  // noun of the survival game is in this one frame.
   state.timeOfDay = 0.3;
   state.weather = WEATHER_CLEAR;
   player.inventory = { wood: 8, stone: 5, fiber: 4, berry: 6, cooked: 1, meat: 0 };
   player.health = 100;
   player.hunger = 91;
   player.warmth = 100;
+  player.hasSpear = true;
+  player.facing = Math.atan2(-45, 105);
+  player.swing = 0.55;
   buildCamp(state, player, 2);
-  pullNodesNear(state, player, 'tree', 4, 260);
-  pullNodesNear(state, player, 'bush', 2, 240);
-  pullNodesNear(state, player, 'stone', 2, 300);
+  pullNodesNear(state, player, 'tree', 5, 230);
+  pullNodesNear(state, player, 'bush', 3, 200);
+  pullNodesNear(state, player, 'stone', 3, 250);
+  pullNodesNear(state, player, 'flower', 4, 210);
+  pullNodesNear(state, player, 'mushroom', 2, 230);
+  state.creatures.push({
+    kind: 'wolf', x: player.x + 105, y: player.y - 45,
+    health: 21, radius: 15, attackTimer: 0, flash: 1, wanderAngle: 0, howled: true,
+  });
+  state.creatures.push({
+    kind: 'wolf', x: player.x - 330, y: player.y + 140,
+    health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 2.6, howled: true,
+  });
+  state.popups.push({ x: player.x + 105, y: player.y - 88, text: '-9', colour: '#ffd76a', life: 3 });
   spawnBoar(state);
-  state.creatures[0].x = player.x - 280;
-  state.creatures[0].y = player.y + 160;
+  state.creatures[2].x = player.x - 240;
+  state.creatures[2].y = player.y + 150;
   spawnCrow(state);
   state.messages.push({ text: 'The pine is felled — its wood is yours.', life: 4.5 });
+  state.messages.push({ text: 'The spear holds — the wolf reels back.', life: 4.5 });
   return { screen: SCREEN_PLAY, menuOpen: false };
 }

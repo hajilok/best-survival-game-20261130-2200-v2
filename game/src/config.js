@@ -1,9 +1,11 @@
 // Emberwild — Last Hearth: every tuning number, colour and recipe in one place.
-// The world is 2400x1800; the camera shows a 1280x720 window that follows the player,
-// so no rule below depends on the browser window size.
+// The world is 2400x1800; the camera shows a 1024x576 window that follows the player,
+// so no rule below depends on the browser window size. The tighter window is a
+// deliberate zoom: sprites read bigger and the clearing feels like a dense diorama,
+// not an empty field.
 
 export const WORLD = { width: 2400, height: 1800 };
-export const VIEW = { width: 1280, height: 720 };
+export const VIEW = { width: 1024, height: 576 };
 
 /** Fixed simulation step, in seconds: 60 updates a second whatever the display rate. */
 export const STEP = 1 / 60;
@@ -52,10 +54,12 @@ export const CROW = { radius: 9, speed: 130 };
 
 /** What the world holds at the start of a fresh run. */
 export const SPAWNS = {
-  trees: 46,
-  stones: 26,
-  berryBushes: 18,
-  grassTufts: 30,
+  trees: 78,
+  stones: 40,
+  berryBushes: 30,
+  grassTufts: 110,
+  flowers: 42,
+  mushrooms: 16,
   boars: 4,
   crows: 5,
 };
@@ -78,7 +82,7 @@ export const FOOD = {
 export const PALETTE = {
   grassDay: '#5d8a48',
   grassDusk: '#6b7a45',
-  grassNight: '#1d2f24',
+  grassNight: '#263b2c',
   dirt: '#8a6b48',
   dirtDark: '#5d4630',
   pine: '#2e5d33',
