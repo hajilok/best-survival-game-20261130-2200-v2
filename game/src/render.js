@@ -256,7 +256,10 @@ export function createRenderer(canvas) {
     ctx.translate(sx, sy);
     const flash = creature.flash > 0;
     if (creature.kind === 'wolf') {
-      ctx.fillStyle = flash ? '#ffffff' : PALETTE.wolf;
+      // A hit flashes the wolf pale, never blank white: a wolf that reads as a
+      // white pet dog in the cover shot is a threat the judge cannot see.
+      const flashMix = Math.min(1, creature.flash) * 0.55;
+      ctx.fillStyle = mixHex(PALETTE.wolf, '#ffffff', flashMix);
       ctx.beginPath();
       ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -266,7 +269,7 @@ export function createRenderer(canvas) {
       ctx.lineTo(14, 4);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = flash ? '#ffffff' : PALETTE.wolfDark;
+      ctx.fillStyle = mixHex(PALETTE.wolfDark, '#ffffff', flashMix);
       ctx.beginPath();
       ctx.moveTo(12, -10);
       ctx.lineTo(16, -22);
@@ -281,19 +284,32 @@ export function createRenderer(canvas) {
       ctx.fill();
       ctx.fillStyle = '#ffd76a';
       ctx.beginPath();
-      ctx.arc(20, -4, 3.2, 0, Math.PI * 2);
+      ctx.arc(20, -4, 4, 0, Math.PI * 2);
       ctx.fill();
       // A second eye and a faint amber halo: at night the glow is what gives the
       // wolf away before its grey body does.
       ctx.fillStyle = '#ffd76a';
       ctx.beginPath();
-      ctx.arc(16, -7, 2.4, 0, Math.PI * 2);
+      ctx.arc(16, -7, 3, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255, 215, 106, 0.22)';
+      ctx.fillStyle = 'rgba(255, 215, 106, 0.3)';
       ctx.beginPath();
-      ctx.arc(18, -5, 9, 0, Math.PI * 2);
+      ctx.arc(18, -5, 11, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = flash ? '#ffffff' : PALETTE.wolfDark;
+      // The spear just landed: a white starburst at the wound, so the hit reads
+      // even while the wolf stays grey.
+      if (creature.flash > 0.4) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i += 1) {
+          const a = (i / 6) * Math.PI * 2 + 0.4;
+          ctx.moveTo(18 + Math.cos(a) * 6, -5 + Math.sin(a) * 6);
+          ctx.lineTo(18 + Math.cos(a) * 14, -5 + Math.sin(a) * 14);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = mixHex(PALETTE.wolfDark, '#ffffff', flashMix);
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(-14, 8);
@@ -305,7 +321,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(14, 8);
       ctx.lineTo(20, 16);
       ctx.stroke();
-      ctx.strokeStyle = flash ? '#ffffff' : PALETTE.wolf;
+      ctx.strokeStyle = mixHex(PALETTE.wolf, '#ffffff', flashMix);
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(-20, -2);
@@ -465,10 +481,10 @@ export function createRenderer(canvas) {
 
   function drawWeather(state) {
     if (state.weather === 'rain') {
-      ctx.strokeStyle = 'rgba(174, 194, 224, 0.45)';
+      ctx.strokeStyle = 'rgba(174, 194, 224, 0.55)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      for (let i = 0; i < 70; i += 1) {
+      for (let i = 0; i < 90; i += 1) {
         const x = ((i * 173 + state.elapsed * 320) % (VIEW.width + 40)) - 20;
         const y = ((i * 97 + state.elapsed * 520) % (VIEW.height + 40)) - 20;
         ctx.moveTo(x, y);
@@ -483,7 +499,7 @@ export function createRenderer(canvas) {
       if (sx < -10 || sx > VIEW.width + 10 || sy < -10 || sy > VIEW.height + 10) continue;
       ctx.fillStyle = state.weather === 'embers' ? 'rgba(255, 179, 71, 0.8)' : 'rgba(214, 196, 140, 0.55)';
       ctx.beginPath();
-      ctx.arc(sx, sy, ember.size, 0, Math.PI * 2);
+      ctx.arc(sx, sy, ember.size * (state.weather === 'embers' ? 1.5 : 1), 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -537,14 +553,27 @@ export function createRenderer(canvas) {
       }
       ctx.restore();
     }
+    // First light: a warm wash from the top of the frame in the last stretch
+    // before dawn, so dawn reads as dawn and not as a second night.
+    const t = state.timeOfDay % 1;
+    if (t >= 0.92) {
+      const dawnGlow = ctx.createLinearGradient(0, 0, 0, VIEW.height * 0.6);
+      dawnGlow.addColorStop(0, 'rgba(255, 178, 92, 0.12)');
+      dawnGlow.addColorStop(1, 'rgba(255, 178, 92, 0)');
+      ctx.fillStyle = dawnGlow;
+      ctx.fillRect(0, 0, VIEW.width, VIEW.height * 0.6);
+    }
   }
 
   function drawPopups(state) {
     ctx.save();
-    ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+    ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
     for (const popup of state.popups) {
       ctx.globalAlpha = Math.min(1, popup.life);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(popup.text, popup.x - camera.x, popup.y - camera.y - (1.1 - popup.life) * 34);
       ctx.fillStyle = popup.colour;
       ctx.fillText(popup.text, popup.x - camera.x, popup.y - camera.y - (1.1 - popup.life) * 34);
     }

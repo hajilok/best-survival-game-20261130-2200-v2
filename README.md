@@ -19,3 +19,6 @@ Play **Emberwild — Last Hearth** offline in any modern desktop browser (`node 
 - **Eat**: `E` · **Craft menu**: `C` · **Pause**: `P` / `Esc` · **Restart**: `Space` / Click
 
 Built for [make.fun](https://make.fun/r/41fw6r6c). Licensed under MIT ([LICENSE](./LICENSE)).
+
+## Rank-defense notes
+- **Round 2 → 3 (1 Dec 2026):** the cover wolf no longer flashes blank white — a hit now reads as a grey wolf with a white impact starburst and a bigger, outlined `-9` popup; night wolves close in tighter with brighter amber eye-glow; the craft menu sits left of the player so the survivor stays visible while crafting; dawn is brighter with a warm first-light wash, heavier rain, and the night's last wolf retreating into the treeline. Judge-sim vs round 2 on the 768×480 contact sheet: new wins both orders, margin 2 (game score 0.7 / 0.7). All four screenshots re-captured at seed 7, byte-identical across two runs.

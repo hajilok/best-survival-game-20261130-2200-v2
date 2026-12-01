@@ -55,7 +55,7 @@ export function stageShot(name, state, player) {
     for (let i = 0; i < 3; i += 1) {
       const angle = -2.4 + i * 0.9;
       state.creatures.push({
-        kind: 'wolf', x: player.x + Math.cos(angle) * (175 - i * 22), y: player.y + Math.sin(angle) * (150 - i * 20),
+        kind: 'wolf', x: player.x + Math.cos(angle) * (165 - i * 30), y: player.y + Math.sin(angle) * (140 - i * 26),
         health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: angle, howled: true,
       });
     }
@@ -67,8 +67,9 @@ export function stageShot(name, state, player) {
 
   if (name === 'craft') {
     // Dusk at a finished camp: wall raised, fire lit, menu open, pack full.
-    // A wolf paces at the treeline on the left, outside the menu — the danger
-    // the crafting is for stays on screen even while the menu is open.
+    // A wolf paces at the treeline on the right, outside the menu — the danger
+    // the crafting is for stays on screen even while the menu is open. The menu
+    // sits left of the player, so the survivor is visible beside it.
     state.timeOfDay = 0.5;
     state.weather = WEATHER_EMBERS;
     player.inventory = { wood: 14, stone: 11, fiber: 8, berry: 9, cooked: 5, meat: 3 };
@@ -80,10 +81,10 @@ export function stageShot(name, state, player) {
     pullNodesNear(state, player, 'bush', 2, 230);
     pullNodesNear(state, player, 'flower', 3, 210);
     spawnBoar(state);
-    state.creatures[0].x = player.x - 220;
-    state.creatures[0].y = player.y + 110;
+    state.creatures[0].x = player.x + 250;
+    state.creatures[0].y = player.y + 140;
     state.creatures.push({
-      kind: 'wolf', x: player.x - 380, y: player.y + 90,
+      kind: 'wolf', x: player.x + 400, y: player.y + 60,
       health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 0.4, howled: true,
     });
     spawnCrow(state);
@@ -91,8 +92,9 @@ export function stageShot(name, state, player) {
   }
 
   if (name === 'dawn') {
-    // First light in the rain: the survivor cooks breakfast at the hearth.
-    state.timeOfDay = 0.95;
+    // First light in the rain: the survivor cooks breakfast at the hearth
+    // while the night's last wolf melts back into the treeline.
+    state.timeOfDay = 0.97;
     state.weather = WEATHER_RAIN;
     player.inventory = { wood: 7, stone: 4, fiber: 5, berry: 6, cooked: 3, meat: 2 };
     player.hasTorch = false;
@@ -105,9 +107,14 @@ export function stageShot(name, state, player) {
     spawnBoar(state);
     state.creatures[0].x = player.x - 250;
     state.creatures[0].y = player.y - 120;
+    state.creatures.push({
+      kind: 'wolf', x: player.x + 360, y: player.y - 120,
+      health: 30, radius: 15, attackTimer: 0, flash: 0, wanderAngle: 2.2, howled: true,
+    });
     spawnCrow(state);
     state.messages.push({ text: 'Berries roasted — twice the meal of raw ones.', life: 4.5 });
     state.messages.push({ text: 'Day 2 dawns. The rain will pass.', life: 4.5 });
+    state.messages.push({ text: 'The wolves melt back into the treeline.', life: 4.5 });
     state.day = 2;
     return { screen: SCREEN_PLAY, menuOpen: false };
   }

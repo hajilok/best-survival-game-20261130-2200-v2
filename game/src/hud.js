@@ -77,7 +77,9 @@ function drawCraftMenu(ctx, player) {
   const lines = craftMenuLines(player.inventory);
   const width = 430;
   const height = 44 + lines.length * 52;
-  const x = (VIEW.width - width) / 2;
+  // The menu sits left of the camera-centred player, so the survivor stays
+  // visible beside it while crafting instead of hiding behind the panel.
+  const x = (VIEW.width - width) / 2 - 240;
   const y = 110;
   ctx.save();
   ctx.fillStyle = 'rgba(24, 20, 14, 0.92)';
